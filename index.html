@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard BIM · Jembatan Gajah Mada Banyuwangi</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ==================== TOP NAVIGATION ==================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="badge-logo" id="hdrBadge">BIM</div>
+      <div class="brand-copy">
+        <div class="brand-title" id="hdrTitle">Dashboard BIM · Jembatan Gajah Mada</div>
+        <div class="brand-sub" id="hdrSub">Desain Proyek Jembatan Gajah Mada · Banyuwangi</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="status-chip pending" id="statusChip">Menunggu Link Power BI</span>
+      <button type="button" class="top-btn" id="btnReload" onclick="reloadEmbed()" style="display:none;" title="Muat ulang dashboard Power BI">
+        ↻ Muat Ulang
+      </button>
+      <a class="top-btn" id="btnOpenTab" href="#" target="_blank" rel="noopener noreferrer" style="display:none;" title="Buka langsung di tab baru">
+        ↗ Tab Baru
+      </a>
+      <button type="button" class="top-btn" id="btnFullscreen" onclick="toggleFullscreen()" style="display:none;" title="Tampilan layar penuh">
+        ⛶ Layar Penuh
+      </button>
+      <button type="button" class="top-btn primary" id="btnSettings" onclick="openSettingsModal()">
+        ⚙ Atur Link Power BI
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN POWER BI VIEWPORT ==================== -->
+  <main class="embed-shell" id="embedContainer">
+    <div class="preview-banner" id="previewBanner" style="display:none;">
+      <span>
+        <strong>Mode Pratinjau Lokal:</strong> Link ini hanya tersimpan di browser Anda.
+        Agar tampil untuk semua pengunjung, simpan link ke file <code>config.js</code> di GitHub.
+      </span>
+      <div class="preview-banner-actions">
+        <button type="button" class="mini-btn" onclick="openSettingsModal()">Salin config.js</button>
+        <a class="mini-btn accent" id="bannerEditGithub" href="https://github.com/Ivanzl887/despro-jembatan-gajah-mada/edit/main/config.js" target="_blank" rel="noopener noreferrer">
+          Edit di GitHub ↗
+        </a>
+        <button type="button" class="mini-btn ghost" onclick="clearLocalPreview()">Reset</button>
+      </div>
+    </div>
+
+    <div class="iframe-wrap" id="iframeWrap" style="display:none;">
+      <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Memuat Dashboard Power BI...</p>
+      </div>
+      <iframe
+        id="pbiFrame"
+        class="embed-iframe"
+        title="Dashboard BIM Power BI — Desain Proyek Jembatan Gajah Mada Banyuwangi"
+        frameborder="0"
+        allowfullscreen="true"
+      ></iframe>
+    </div>
+
+    <!-- Setup Placeholder (tampil saat POWERBI_EMBED_URL masih kosong) -->
+    <section class="embed-placeholder" id="embedSetupBox">
+      <div class="setup-card">
+        <div class="setup-eyebrow">Portal GitHub Pages Aktif · Siap Embed Power BI</div>
+        <h1>Hubungkan Dashboard Power BI Jembatan Gajah Mada</h1>
+        <p class="setup-lead">
+          Portal ini sudah aktif di GitHub Pages dan siap menampilkan laporan Power BI Anda (Model 3D IFC, Jadwal CPM 4D, dan BoQ / AHSP 5D).
+          Setelah selesai mengunggah file <code>.pbix</code> ke Power BI Service, tempel tautan <strong>Publish to web</strong> di bawah ini.
+        </p>
+
+        <div class="setup-row">
+          <input
+            type="url"
+            id="quickPbiUrl"
+            placeholder="https://app.powerbi.com/view?r=eyJrIjoi..."
+            autocomplete="off"
+          />
+          <button type="button" class="btn btn-navy" onclick="applyQuickPbiUrl()">
+            Pratinjau Dashboard
+          </button>
+        </div>
+        <div class="inline-err" id="quickErr"></div>
+
+        <div class="steps-grid">
+          <div class="step-item">
+            <span class="step-num">1</span>
+            <div>
+              <strong>Publish dari Power BI Desktop</strong>
+              <p>Klik <em>Publish</em> di Power BI Desktop ke workspace Power BI Service Anda.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">2</span>
+            <div>
+              <strong>Buat Link Publish to Web</strong>
+              <p>Di Power BI Service pilih <em>File → Embed report → Publish to web (public)</em> lalu salin URL-nya.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">3</span>
+            <div>
+              <strong>Simpan Permanen di config.js</strong>
+              <p>Tempel URL ke <code>POWERBI_EMBED_URL</code> pada file <code>config.js</code> di repository GitHub agar langsung tampil untuk semua pengunjung.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-footer-actions">
+          <a
+            class="btn btn-amber"
+            id="setupEditGithub"
+            href="https://github.com/Ivanzl887/despro-jembatan-gajah-mada/edit/main/config.js"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ✏️ Edit config.js Langsung di GitHub
+          </a>
+          <a
+            class="btn btn-ghost"
+            id="setupRepoLink"
+            href="https://github.com/Ivanzl887/despro-jembatan-gajah-mada"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Buka Repository GitHub ↗
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL PENGATURAN LINK POWER BI ==================== -->
+  <div class="modal-backdrop" id="modalSettings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="settingsTitle">⚙ Pengaturan Tautan Power BI</h2>
+        <button type="button" class="modal-close" onclick="closeSettingsModal()" aria-label="Tutup">&times;</button>
+      </div>
+      <p class="modal-desc">
+        Uji tautan <strong>Publish to web</strong> di browser ini, lalu salin kode <code>config.js</code> dan tempel di GitHub agar dashboard tampil permanen untuk seluruh pengunjung.
+      </p>
+
+      <div class="field-group">
+        <label for="setPbiUrl">Tautan Publish to Web Power BI</label>
+        <input
+          type="url"
+          id="setPbiUrl"
+          placeholder="https://app.powerbi.com/view?r=eyJrIjoi..."
+          autocomplete="off"
+        />
+        <small class="field-hint">
+          Bisa juga menempelkan tag <code>&lt;iframe src="..."&gt;</code> dari Power BI — URL akan diekstrak otomatis.
+        </small>
+      </div>
+
+      <div class="field-group">
+        <label for="configPreview">Cuplikan file <code>config.js</code> siap salin</label>
+        <pre class="code-box" id="configPreview"></pre>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="copyConfigSnippet()">📋 Salin config.js</button>
+        <a
+          class="btn btn-ghost"
+          id="modalEditGithub"
+          href="https://github.com/Ivanzl887/despro-jembatan-gajah-mada/edit/main/config.js"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Edit di GitHub ↗
+        </a>
+        <button type="button" class="btn btn-navy" onclick="saveSettings()">Terapkan Pratinjau</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
