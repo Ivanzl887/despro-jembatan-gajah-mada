@@ -7,16 +7,242 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <iframe
-    id="pbiFrame"
-    class="pbi-frame"
-    title="Dashboard BIM Power BI — Jembatan Gajah Mada Banyuwangi"
-    src="https://app.powerbi.com/view?r=eyJrIjoiNWNjZTRjNGUtM2I0MC00NTU4LWI4Y2UtOTdiMTcyMDY4MDU4IiwidCI6IjA2NWRlODU2LTE3NzAtNGZiZS05N2U0LTdjZTA1MTMxYThhNSIsImMiOjEwfQ%3D%3D"
-    frameborder="0"
-    allowfullscreen="true"
-  ></iframe>
+  <header class="portal-header no-print">
+    <div class="portal-brand">
+      <span class="brand-title">JEMBATAN GAJAH MADA</span>
+      <span class="brand-sub">Banyuwangi · Sungai Kalisetail</span>
+    </div>
+
+    <nav class="portal-tabs" role="tablist" aria-label="Navigasi Portal Utama">
+      <button
+        type="button"
+        id="tabBim"
+        class="portal-tab is-active"
+        role="tab"
+        aria-selected="true"
+        aria-controls="bimPanel"
+        data-tab="bim"
+      >
+        <span class="tab-num">01</span> Model BIM
+      </button>
+      <button
+        type="button"
+        id="tabQc"
+        class="portal-tab"
+        role="tab"
+        aria-selected="false"
+        aria-controls="qcWorkspace"
+        data-tab="qc"
+      >
+        <span class="tab-num">02</span> Quality Control
+      </button>
+    </nav>
+
+    <div class="portal-auth" id="portalAuthBar">
+      <span class="auth-status" id="authStatusText">Mode Baca (Tamu)</span>
+      <button type="button" id="btnOpenLogin" class="btn btn-ink">Masuk</button>
+      <button type="button" id="btnLogout" class="btn btn-outline is-hidden">Keluar</button>
+    </div>
+  </header>
+
+  <main class="portal-main">
+    <section id="bimPanel" class="tab-panel bim-panel" role="tabpanel" aria-labelledby="tabBim">
+      <iframe
+        id="pbiFrame"
+        class="pbi-frame"
+        width="1280"
+        height="720"
+        title="Dashboard BIM Power BI - Jembatan Gajah Mada Banyuwangi"
+        src="https://app.powerbi.com/view?r=eyJrIjoiNWNjZTRjNGUtM2I0MC00NTU4LWI4Y2UtOTdiMTcyMDY4MDU4IiwidCI6IjA2NWRlODU2LTE3NzAtNGZiZS05N2U0LTdjZTA1MTMxYThhNSIsImMiOjEwfQ%3D%3D"
+        frameborder="0"
+        allowfullscreen="true"
+      ></iframe>
+    </section>
+
+    <section id="qcWorkspace" class="tab-panel qc-workspace is-hidden" role="tabpanel" aria-labelledby="tabQc">
+      <div class="cad-sheet">
+        <div class="sheet-top-bar no-print">
+          <div class="sheet-title-block">
+            <h1 class="sheet-h1">Quality Control</h1>
+            <p class="sheet-subtitle">Form Daftar Simak Inspeksi Pengendalian Mutu · 10 Form (166 Butir) · Acuan BAB II-VI RKS</p>
+          </div>
+          <div class="sheet-top-actions">
+            <button type="button" id="btnToggleRecap" class="btn btn-outline">Rekap Inspeksi &amp; NCR</button>
+            <button type="button" id="btnExportCsv" class="btn btn-outline">Unduh CSV</button>
+            <button type="button" id="btnPrintTop" class="btn btn-ink">Cetak A4</button>
+          </div>
+        </div>
+
+        <div id="qcBanner" class="qc-banner no-print is-hidden" role="status" aria-live="polite"></div>
+
+        <!-- (1) KONDISI CUACA LAPANGAN -->
+        <section class="cad-section weather-section no-print" aria-labelledby="secWeatherTitle">
+          <div class="cad-sec-head">
+            <div class="cad-sec-title-wrap">
+              <span class="sec-num" aria-hidden="true">1</span>
+              <h2 id="secWeatherTitle" class="cad-sec-title">KONDISI CUACA LAPANGAN</h2>
+            </div>
+            <div class="cad-sec-meta">
+              <span id="weatherLocationMeta" class="mono-meta">OPEN-METEO · GENTENG, BANYUWANGI</span>
+              <button type="button" id="btnRefreshWeather" class="btn btn-sm btn-outline">Segarkan Cuaca</button>
+              <button type="button" id="btnToggleForecast" class="btn btn-sm btn-outline" aria-expanded="false" aria-controls="weatherForecastPanel">Prakiraan 24 Jam</button>
+              <button type="button" id="btnApplyWeather" class="btn btn-sm btn-blue" disabled>Isi ke Form Aktif</button>
+            </div>
+          </div>
+          <div id="weatherStrip" class="weather-strip">
+            <p class="muted-note">Memuat data cuaca lapangan...</p>
+          </div>
+          <div id="weatherForecastPanel" class="weather-forecast is-hidden"></div>
+        </section>
+
+        <!-- (2) RINGKASAN PENGENDALIAN MUTU -->
+        <section class="cad-section kpi-section no-print" aria-labelledby="secKpiTitle">
+          <div class="cad-sec-head">
+            <div class="cad-sec-title-wrap">
+              <span class="sec-num" aria-hidden="true">2</span>
+              <h2 id="secKpiTitle" class="cad-sec-title">RINGKASAN PENGENDALIAN MUTU</h2>
+            </div>
+            <span id="syncStatusMeta" class="mono-meta">SPREADSHEET</span>
+          </div>
+          <div id="kpiGrid" class="kpi-grid">
+            <div class="kpi-cell">
+              <div class="kpi-label">MASTER FORMULIR</div>
+              <div class="kpi-value" id="kpiMasterForm">10 Form</div>
+              <div class="kpi-sub">166 butir · MK / Struktur / Geotek</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-label">INSPEKSI TERCATAT</div>
+              <div class="kpi-value" id="kpiTotalInspeksi">0</div>
+              <div class="kpi-sub" id="kpiTotalSub">Belum ada data</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-label">MENUNGGU PENGAWAS</div>
+              <div class="kpi-value" id="kpiMenunggu">0</div>
+              <div class="kpi-sub">Diajukan Kontraktor / Hold Point</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-label">NCR TERBUKA</div>
+              <div class="kpi-value" id="kpiNcrTerbuka">0</div>
+              <div class="kpi-sub">Ditolak · Status Terbuka</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- AREA UTAMA 2 KOLOM -->
+        <div class="qc-body-grid">
+          <aside class="qc-sidebar no-print" aria-labelledby="secSidebarTitle">
+            <div class="cad-sec-head">
+              <div class="cad-sec-title-wrap">
+                <span class="sec-num" aria-hidden="true">3</span>
+                <h2 id="secSidebarTitle" class="cad-sec-title">DAFTAR 10 FORM</h2>
+              </div>
+              <span class="mono-meta">MK · STR · GEO</span>
+            </div>
+
+            <div class="discipline-filters" role="group" aria-label="Filter Bidang Form QC">
+              <button type="button" class="filter-btn is-active" data-bidang="ALL">Semua (10)</button>
+              <button type="button" class="filter-btn" data-bidang="MK">MK (3)</button>
+              <button type="button" class="filter-btn" data-bidang="Struktur">Struktur (4)</button>
+              <button type="button" class="filter-btn" data-bidang="Geotek">Geotek (3)</button>
+            </div>
+
+            <div class="mobile-form-picker">
+              <label for="mobileFormSelect" class="field-label">Pilih Form Inspeksi</label>
+              <select id="mobileFormSelect" class="cad-input"></select>
+            </div>
+
+            <ul id="formList" class="form-list" aria-label="Daftar Formulir Inspeksi QC"></ul>
+
+            <div class="history-panel">
+              <div class="history-head">
+                <h3 class="history-title" id="historyTitle">Riwayat Inspeksi</h3>
+                <button type="button" id="btnNewInspection" class="btn btn-sm btn-ink is-hidden">+ Inspeksi Baru</button>
+              </div>
+              <label class="inline-check">
+                <input type="checkbox" id="chkShowCancelled" />
+                <span>Tampilkan draft dibatalkan</span>
+              </label>
+              <div id="historyList" class="history-list"></div>
+            </div>
+          </aside>
+
+          <div class="qc-main-col">
+            <div id="recapView" class="is-hidden no-print"></div>
+            <article id="formSheetView" class="form-sheet-view" aria-live="polite"></article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL LOGIN 2 PERAN -->
+  <div id="loginModal" class="modal-backdrop is-hidden no-print" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="loginModalTitle" class="modal-title">Masuk Mode Pengisian / Verifikasi QC</h2>
+        <button type="button" id="btnCloseLogin" class="btn-icon" aria-label="Tutup jendela login">X</button>
+      </div>
+      <form id="loginForm" class="modal-body" novalidate>
+        <p class="modal-desc">
+          Mode baca terbuka untuk semua pengunjung tanpa login. Masuk dengan password peran untuk mengisi, mengubah, atau mengesahkan form Quality Control di Google Spreadsheet.
+        </p>
+
+        <fieldset class="role-fieldset">
+          <legend class="field-label">Pilih Peran Pengguna</legend>
+          <label class="role-option">
+            <input type="radio" name="loginRole" value="KONTRAKTOR" checked />
+            <span>
+              <strong>KONTRAKTOR (QC Engineer)</strong>
+              <small>Membuat draft, mengisi ceklis Kontraktor &amp; sub-tabel lapangan, mengajukan ke Pengawas.</small>
+            </span>
+          </label>
+          <label class="role-option">
+            <input type="radio" name="loginRole" value="KONSULTAN_PENGAWAS" />
+            <span>
+              <strong>KONSULTAN PENGAWAS (Pengawas Lapangan)</strong>
+              <small>Memverifikasi ceklis Pengawas, mengesahkan hasil pemeriksaan, menerbitkan &amp; menutup NCR.</small>
+            </span>
+          </label>
+        </fieldset>
+
+        <div class="form-field">
+          <label for="loginNama" class="field-label">Nama Lengkap Pemeriksa (untuk tanda tangan &amp; audit log)</label>
+          <input type="text" id="loginNama" class="cad-input" required autocomplete="name" placeholder="contoh: Ir. Budi Santoso" />
+        </div>
+
+        <div class="form-field">
+          <label for="loginPassword" class="field-label">Password Peran</label>
+          <input type="password" id="loginPassword" class="cad-input" required autocomplete="current-password" placeholder="Masukkan password peran" />
+        </div>
+
+        <div id="loginError" class="inline-alert is-hidden" role="alert"></div>
+
+        <div class="modal-actions">
+          <button type="button" id="btnCancelLogin" class="btn btn-outline">Batal</button>
+          <button type="submit" id="btnSubmitLogin" class="btn btn-ink">Masuk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI / KONFLIK VERSI -->
+  <div id="dialogModal" class="modal-backdrop is-hidden no-print" role="dialog" aria-modal="true" aria-labelledby="dialogModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="dialogModalTitle" class="modal-title">Konfirmasi</h2>
+        <button type="button" id="btnCloseDialog" class="btn-icon" aria-label="Tutup dialog">X</button>
+      </div>
+      <div id="dialogModalBody" class="modal-body"></div>
+      <div id="dialogModalActions" class="modal-actions"></div>
+    </div>
+  </div>
 
   <script src="config.js"></script>
+  <script src="qc-schema.js"></script>
+  <script src="qc-calc.js"></script>
+  <script src="qc-weather.js"></script>
+  <script src="qc-api.js"></script>
+  <script src="qc-app.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
